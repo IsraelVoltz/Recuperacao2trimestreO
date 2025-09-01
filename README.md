@@ -1,0 +1,1 @@
+Será necessário utilizar o XAMPP e manter o Apache ativo, pois não foi utilizado o Docker. Para acessar a página inicial do site, abra a pasta Projeto-Integrador-2-entrega-main/Materiais/Shop Homepage.
