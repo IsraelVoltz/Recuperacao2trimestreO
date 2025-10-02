@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Store Items - MMORPG Item Shop</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="../assets/css/common.css" rel="stylesheet" />
     <style>
         body {
             background: linear-gradient(135deg, #23272f 60%, #343a40 100%);
@@ -52,6 +53,7 @@
     </style>
 </head>
 <body>
+    <?php include '../components/header.php'; ?>
     <div class="container main-section-theme">
         <a href="../Shop Homepage/index.php" class="back-link">&larr; Voltar para a página inicial</a>
         <h1 id="store-title" class="mb-4">Itens da Loja</h1>
@@ -60,7 +62,8 @@
         </div>
         <div id="order-info" class="order-info"></div>
     </div>
-
+    <?php include '../components/footer.php'; ?>
+    <script src="../assets/js/common.js"></script>
     <script>
         // Default store data
         const defaultStoreData = {
