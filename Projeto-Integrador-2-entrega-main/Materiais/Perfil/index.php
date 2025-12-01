@@ -8,11 +8,18 @@
     <link href="https://fonts.googleapis.com/css?family=Montserrat" rel="stylesheet" />
     <style>
         body {
-            margin-top: 20px;
+            margin-top: 0;
+            padding-top: 60px;
             background: linear-gradient(135deg, #23272f 60%, #343a40 100%);
             font-family: 'Montserrat', sans-serif;
             color: white;
             text-align: left;
+        }
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1030;
         }
         .main-section-theme {
             background: linear-gradient(135deg, #23272f 60%, #343a40 100%);
@@ -51,6 +58,13 @@
             width: 100%;
             min-height: 100px;
             resize: vertical;
+            background: #2c2f33;
+            color: white;
+            border: 1px solid #555;
+        }
+        textarea#description:read-only {
+            background: #1a1d20;
+            opacity: 0.7;
         }
         input#info {
             width: 100%;
@@ -95,7 +109,6 @@
             <div class="col-md-8">
                 <label for="description" class="form-label">Profile Information & Description</label>
                 <textarea id="description" placeholder="Write something about yourself..." readonly class="form-control"></textarea>
-                <input type="text" id="info" placeholder="Additional info" readonly class="form-control mt-2" />
                 <div class="mt-3">
                     <button class="btn btn-warning" id="editBtn">Edit</button>
                     <button class="btn btn-warning d-none" id="saveBtn">Save</button>
@@ -112,8 +125,6 @@
                     <p class="m-0">Contato: GTC@gmail.com</p>
                 </div>
                 <div class="col-md-4 text-end">
-                    <button id="adminBtn" class="btn btn-warning d-none">Modo Admin</button>
-                    <button id="addNewItemBtn" class="btn btn-primary d-none">Adicionar Novo</button>
                 </div>
             </div>
             <p class="m-0 text-center">&copy; GTC 2025</p>
@@ -184,25 +195,27 @@
         const profilePhoto = document.getElementById('profilePhoto');
         const photoInput = document.getElementById('photoInput');
         const description = document.getElementById('description');
-        const info = document.getElementById('info');
         const editBtn = document.getElementById('editBtn');
         const saveBtn = document.getElementById('saveBtn');
         const logoutBtn = document.getElementById('logoutBtn');
 
-        // Load saved data from localStorage
-        window.addEventListener('DOMContentLoaded', () => {
-            const savedPhoto = localStorage.getItem('profilePhoto');
-            const savedDescription = localStorage.getItem('profileDescription');
-            const savedInfo = localStorage.getItem('profileInfo');
-            if (savedPhoto) {
-                profilePhoto.src = savedPhoto;
+        // File input change listener for photo preview
+        photoInput.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    profilePhoto.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
             }
-            if (savedDescription) {
-                description.value = savedDescription;
-            }
-            if (savedInfo) {
-                info.value = savedInfo;
-            }
+        });
+
+        // Enable editing
+        editBtn.addEventListener('click', () => {
+            description.readOnly = false;
+            editBtn.classList.add('d-none');
+            saveBtn.classList.remove('d-none');
         });
 
         // Preview selected photo
@@ -225,16 +238,69 @@
             saveBtn.classList.remove('d-none');
         });
 
-        // Save photo and description to localStorage
-        saveBtn.addEventListener('click', () => {
-            description.readOnly = true;
-            info.readOnly = true;
-            localStorage.setItem('profilePhoto', profilePhoto.src);
-            localStorage.setItem('profileDescription', description.value);
-            localStorage.setItem('profileInfo', info.value);
-            saveBtn.classList.add('d-none');
-            editBtn.classList.remove('d-none');
-            alert('Profile saved successfully!');
+        // Load profile on page load
+        async function loadProfile() {
+            try {
+                const response = await fetch('../save_profile.php', {
+                    method: 'GET',
+                    credentials: 'same-origin'
+                });
+                const data = await response.json();
+                
+                if (data.success && data.has_photo) {
+                    profilePhoto.src = data.photo;
+                }
+                if (data.description) {
+                    description.value = data.description;
+                }
+            } catch (error) {
+                console.error('Erro ao carregar perfil:', error);
+            }
+        }
+
+        // Save photo and description
+        saveBtn.addEventListener('click', async () => {
+            const formData = new FormData();
+            formData.append('description', description.value);
+            
+            const photoInput = document.getElementById('photoInput');
+            const hasNewPhoto = photoInput.files.length > 0;
+            
+            if (hasNewPhoto) {
+                formData.append('photo', photoInput.files[0]);
+                formData.append('use_existing', 'false');
+            } else {
+                formData.append('use_existing', 'true');
+            }
+            
+            try {
+                const response = await fetch('../save_profile.php', {
+                    method: 'POST',
+                    body: formData,
+                    credentials: 'same-origin'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    description.readOnly = true;
+                    info.readOnly = true;
+                    saveBtn.classList.add('d-none');
+                    editBtn.classList.remove('d-none');
+                    
+                    // Reload profile photo if new one was uploaded
+                    if (hasNewPhoto) {
+                        await loadProfile();
+                    }
+                    
+                    alert('Perfil salvo com sucesso!');
+                } else {
+                    alert('Erro ao salvar: ' + (data.error || 'Erro desconhecido'));
+                }
+            } catch (error) {
+                console.error('Erro ao salvar:', error);
+                alert('Erro ao salvar perfil');
+            }
         });
 
         // Logout button clears localStorage and redirects to login page
@@ -242,6 +308,9 @@
             localStorage.clear();
             window.location.href = '../Login/Login.php';
         });
+
+        // Load profile on page load
+        window.addEventListener('DOMContentLoaded', loadProfile);
     </script>
 </body>
 </html>

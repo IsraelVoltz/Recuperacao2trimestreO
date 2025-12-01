@@ -154,32 +154,39 @@
                 return;
             }
 
-            // Retrieve storeData from localStorage or initialize
-            let storeData = JSON.parse(localStorage.getItem('storeData')) || {};
-
-            if (!storeData[game]) {
-                storeData[game] = [];
+            // Get logged in user
+            const loggedInUser = localStorage.getItem('loggedInUser');
+            if (!loggedInUser) {
+                alert('You must be logged in as admin.');
+                return;
             }
 
-            // Generate unique id for product
-            const id = 'prod_' + Date.now();
+            // Send to backend
+            const formData = new FormData();
+            formData.append('name', name);
+            formData.append('priceBuy', priceBuy);
+            formData.append('priceSell', priceSell);
+            formData.append('game', game);
+            formData.append('image', imgSrc);
+            formData.append('loggedInUser', loggedInUser);
 
-            // Add new product
-            storeData[game].push({
-                id,
-                name,
-                priceBuy,
-                priceSell,
-                img: imgSrc
+            fetch('save-product.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Product added to database successfully!');
+                    window.location.href = `store.php?jogo=${encodeURIComponent(game)}`;
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to save product'));
+                }
+            })
+            .catch(error => {
+                console.error('Erro:', error);
+                alert('Error saving product: ' + error.message);
             });
-
-            // Save updated storeData
-            localStorage.setItem('storeData', JSON.stringify(storeData));
-
-            alert('Product added successfully!');
-
-            // Redirect back to store page with game param
-            window.location.href = `store.php?jogo=${encodeURIComponent(game)}`;
         });
     </script>
 </body>

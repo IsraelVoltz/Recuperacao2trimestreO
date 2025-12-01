@@ -1,8 +1,19 @@
 <!-- Navigation-->
+<?php
+// Calcular o caminho correto da logo
+$currentFile = __FILE__; // /components/header.php
+$materiaisPath = dirname(dirname($currentFile)); // /Materiais
+$logoRelativePath = '/Projeto-Integrador-2-entrega-main-20250831T112205Z-1-001/Recuperacao2trimestreO/Projeto-Integrador-2-entrega-main/Materiais/Shop Homepage/Logo-Site.png';
+$homepageUrl = '/Projeto-Integrador-2-entrega-main-20250831T112205Z-1-001/Recuperacao2trimestreO/Projeto-Integrador-2-entrega-main/Materiais/Shop Homepage/index.php';
+$carrinhoUrl = '/Projeto-Integrador-2-entrega-main-20250831T112205Z-1-001/Recuperacao2trimestreO/Projeto-Integrador-2-entrega-main/Materiais/Carrinho/shopping-cart/index.php';
+$perfilUrl = '/Projeto-Integrador-2-entrega-main-20250831T112205Z-1-001/Recuperacao2trimestreO/Projeto-Integrador-2-entrega-main/Materiais/Perfil/index.php';
+$loginUrl = '/Projeto-Integrador-2-entrega-main-20250831T112205Z-1-001/Recuperacao2trimestreO/Projeto-Integrador-2-entrega-main/Materiais/Login/Login.php';
+$signupUrl = '/Projeto-Integrador-2-entrega-main-20250831T112205Z-1-001/Recuperacao2trimestreO/Projeto-Integrador-2-entrega-main/Materiais/Login/SignUp.php';
+?>
 <nav class="navbar navbar-expand-lg navbar-light bg-light">
     <div class="container-fluid px-4 px-lg-5">
-        <a class="navbar-brand d-flex align-items-center" href="../Shop Homepage/index.php">
-            <img src="../Shop Homepage/Logo-Site.png" alt="Logo" style="height:48px; margin-right:16px;">
+        <a class="navbar-brand d-flex align-items-center" href="<?php echo $homepageUrl; ?>">
+            <img src="<?php echo $logoRelativePath; ?>" alt="Logo" style="height:48px; margin-right:16px;">
             <span class="fw-bold">MMORPG Item Shop</span>
         </a>
         <form class="d-flex mx-auto position-relative" style="max-width:400px; width:100%;">
@@ -10,23 +21,39 @@
             <ul class="list-group position-absolute w-100" id="autocompleteList" style="top:100%; z-index:10;"></ul>
         </form>
         <div id="navbar-buttons" class="d-flex">
-            <a href="../Carrinho/shopping-cart/index.php" class="btn btn-outline-warning me-2 d-none" id="cartBtn">Go to Cart</a>
-            <a href="../perfil/index.php" class="btn btn-outline-primary me-2 d-none" id="profileBtn">Profile</a>
-            <a href="../Login/Login.php" class="btn btn-signin me-2" id="signInBtn">Sign In</a>
-            <a href="../Login/SignUp.php" class="btn btn-signup" id="signUpBtn">Sign Up</a>
+            <style>
+                .btn-signin {
+                    background-color: #28a745;
+                    color: white;
+                    border: none;
+                    padding: 0.375rem 0.75rem;
+                    border-radius: 0.375rem;
+                    transition: background-color 0.3s ease;
+                }
+                .btn-signin:hover {
+                    background-color: #218838;
+                    color: white;
+                }
+                .btn-signup {
+                    background-color: #dc3545;
+                    color: white;
+                    border: none;
+                    padding: 0.375rem 0.75rem;
+                    border-radius: 0.375rem;
+                    transition: background-color 0.3s ease;
+                }
+                .btn-signup:hover {
+                    background-color: #c82333;
+                    color: white;
+                }
+            </style>
+            <?php if (isset($_SESSION['user'])): ?>
+                <a href="<?php echo $carrinhoUrl; ?>" class="btn btn-outline-warning me-2" id="cartBtn">Go to Cart</a>
+                <a href="<?php echo $perfilUrl; ?>" class="btn btn-outline-primary me-2" id="profileBtn">Profile</a>
+            <?php else: ?>
+                <a href="<?php echo $loginUrl; ?>" class="btn btn-signin me-2" id="signInBtn">Sign In</a>
+                <a href="<?php echo $signupUrl; ?>" class="btn btn-signup" id="signUpBtn">Sign Up</a>
+            <?php endif; ?>
         </div>
     </div>
 </nav>
-<!-- Common CSS and JS -->
-<link href="../assets/css/common.css" rel="stylesheet" />
-<script src="../assets/js/common.js"></script>
-<!-- Header-->
-<header class="bg-dark py-5">
-    <div class="container px-4 px-lg-5 my-5">
-        <div class="text-center text-white">
-            <h1 class="header-title">Game Trade Center</h1>
-            <p class="header-text">Bem-vindo à sua loja online de itens para jogos MMORPG!</p>
-            <p class="header-text">Aqui você encontra os melhores preços de moedas para os principais jogos do gênero, como World of Warcraft, Final Fantasy XIV, Runescape e muito mais.</p>
-        </div>
-    </div>
-</header>

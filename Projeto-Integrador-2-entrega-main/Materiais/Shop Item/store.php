@@ -65,6 +65,8 @@
     <?php include '../components/footer.php'; ?>
     <script src="../assets/js/common.js"></script>
     <script>
+        console.log('=== INICIANDO CARREGAMENTO DA LOJA ===');
+        
         // Default store data
         const defaultStoreData = {
             'AlbionOnline': [
@@ -84,19 +86,34 @@
             ]
         };
 
-        // Load storeData from localStorage or initialize with default and save
+        console.log('defaultStoreData carregado:', defaultStoreData);
+
+        // Load storeData from localStorage or initialize with default
         let storeData = JSON.parse(localStorage.getItem('storeData'));
-        if (!storeData || typeof storeData !== 'object' || storeData === null || Object.keys(storeData).length === 0) {
-            storeData = { ...defaultStoreData };
+        console.log('storeData do localStorage:', storeData);
+        
+        // Se não houver storeData no localStorage, sempre usar defaultStoreData
+        if (!storeData || typeof storeData !== 'object' || storeData === null) {
+            console.log('Inicializando com defaultStoreData (localStorage vazio)');
+            storeData = JSON.parse(JSON.stringify(defaultStoreData)); // Deep copy
         } else {
-            // Ensure original items are present if arrays are empty
+            // Verificar se tem todos os jogos
+            let needsUpdate = false;
             for (const game in defaultStoreData) {
-                if (!storeData[game] || storeData[game].length === 0) {
-                    storeData[game] = [...defaultStoreData[game]];
+                if (!storeData[game] || !Array.isArray(storeData[game]) || storeData[game].length === 0) {
+                    console.log('Adicionando jogo faltante:', game);
+                    storeData[game] = JSON.parse(JSON.stringify(defaultStoreData[game]));
+                    needsUpdate = true;
                 }
             }
+            if (needsUpdate) {
+                console.log('Dados atualizados com jogos faltantes');
+            }
         }
+        
+        // Sempre salvar storeData no localStorage
         localStorage.setItem('storeData', JSON.stringify(storeData));
+        console.log('storeData final:', storeData);
 
         // Get "jogo" parameter from URL
         function getJogoParam() {
@@ -108,17 +125,95 @@
         function renderItems(game) {
             const container = document.getElementById('items-container');
             const orderInfo = document.getElementById('order-info');
-            container.innerHTML = '';
+            container.innerHTML = '<p>Carregando produtos...</p>';
             orderInfo.textContent = '';
 
-            if (!game || !storeData[game]) {
+            if (!game) {
                 container.innerHTML = '<p>Nenhum jogo selecionado ou jogo inválido.</p>';
                 return;
             }
 
+            console.log('=== RENDERIZANDO LOJA PARA:', game, '===');
+
             document.getElementById('store-title').textContent = `Itens disponíveis para ${game}`;
 
-            storeData[game].forEach(item => {
+            // Buscar produtos do banco de dados
+            console.log('Buscando produtos do banco para:', game);
+            fetch(`get-products.php?game=${encodeURIComponent(game)}`)
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Resposta do banco:', data);
+                    let allProducts = [];
+                    
+                    // Adicionar produtos do banco de dados
+                    if (data.success && data.products && data.products.length > 0) {
+                        console.log('Produtos do banco encontrados:', data.products.length);
+                        allProducts = allProducts.concat(data.products);
+                    } else {
+                        console.log('Nenhum produto no banco');
+                    }
+                    
+                    // Adicionar produtos do localStorage/padrão
+                    const localProducts = storeData[game] || [];
+                    if (localProducts && localProducts.length > 0) {
+                        console.log('Produtos do localStorage:', localProducts.length);
+                        allProducts = allProducts.concat(localProducts);
+                    }
+                    
+                    console.log('Total de produtos a renderizar:', allProducts.length);
+                    
+                    if (allProducts.length > 0) {
+                        renderItemsFromData(container, allProducts, game);
+                    } else {
+                        container.innerHTML = '<p>Nenhum item disponível para este jogo.</p>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Erro ao buscar produtos do banco:', error);
+                    // Fallback para apenas localStorage
+                    const localProducts = storeData[game] || [];
+                    if (localProducts && localProducts.length > 0) {
+                        console.log('Usando fallback - apenas localStorage');
+                        renderItemsFromData(container, localProducts, game);
+                    } else {
+                        container.innerHTML = '<p>Nenhum item disponível para este jogo.</p>';
+                    }
+                });
+        }
+
+        function renderItemsFromData(container, items, game) {
+            console.log('Renderizando itens para', game, ':', items.length, 'itens');
+            console.log('Dados dos itens:', items);
+            
+            // Filtrar itens que têm imagem válida
+            const validItems = items.filter(item => {
+                const hasImg = item.img && item.img.trim() !== '';
+                if (!hasImg) {
+                    console.log('Filtrando item sem imagem:', item.name);
+                }
+                return hasImg;
+            });
+            
+            console.log('Itens válidos após filtro:', validItems.length);
+            
+            if (validItems.length === 0) {
+                container.innerHTML = '<p>Nenhum item com imagem disponível</p>';
+                return;
+            }
+            
+            validItems.forEach(item => {
+                console.log('Renderizando item:', item.name, 'Imagem:', item.img);
+                
+                // Se a imagem estiver vazia, tentar usar o defaultStoreData
+                let imgSrc = item.img;
+                if (!imgSrc && defaultStoreData[game]) {
+                    const defaultItem = defaultStoreData[game].find(i => i.name === item.name);
+                    if (defaultItem && defaultItem.img) {
+                        imgSrc = defaultItem.img;
+                        console.log('Usando imagem do defaultStoreData:', imgSrc);
+                    }
+                }
+                
                 const col = document.createElement('div');
                 col.className = 'col-12 col-md-6 col-lg-4';
 
@@ -126,10 +221,15 @@
                 card.className = 'item-card p-3 h-100 d-flex flex-column';
 
                 const img = document.createElement('img');
-                img.src = item.img;
+                img.src = imgSrc || 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="200" height="150"%3E%3Crect fill="%23ddd" width="200" height="150"/%3E%3C/svg%3E';
                 img.alt = item.name;
                 img.className = 'img-fluid mb-3';
                 img.style.borderRadius = '12px';
+                img.style.minHeight = '150px';
+                img.onerror = () => {
+                    console.error('Erro ao carregar imagem:', imgSrc);
+                    img.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="200" height="150"%3E%3Crect fill="%23ddd" width="200" height="150"/%3E%3Ctext x="50%25" y="50%25" text-anchor="middle" dy=".3em" fill="%23999" font-family="sans-serif" font-size="14"%3EImagem não encontrada%3C/text%3E%3C/svg%3E';
+                };
 
                 const name = document.createElement('h5');
                 name.textContent = item.name;

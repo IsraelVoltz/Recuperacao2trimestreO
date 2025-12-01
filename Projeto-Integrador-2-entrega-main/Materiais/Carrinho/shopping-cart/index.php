@@ -1,3 +1,6 @@
+<?php
+session_start();
+?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -7,7 +10,7 @@
 	<!-- Use Bootstrap 5 CSS to match the rest of the site -->
 	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" />
 	<link href="https://fonts.googleapis.com/css?family=Montserrat" rel="stylesheet" />
-<link rel="stylesheet" href="../Shop Homepage/css/styles.css" />
+<link rel="stylesheet" href="../../Shop Homepage/css/styles.css" />
 	<style>
 		body {
 			background: linear-gradient(135deg, #23272f 60%, #343a40 100%);
@@ -84,10 +87,24 @@
 			padding: 12px;
 			border-radius: 8px;
 			transition: background-color 0.3s ease;
+			margin-bottom: 10px;
 		}
 		.btn-checkout:hover {
 			background-color: #e0a800;
 			color: #1c1e21;
+		}
+		.btn-discord {
+			background-color: #7289da;
+			color: white;
+			font-weight: 700;
+			border: none;
+			width: 100%;
+			padding: 12px;
+			border-radius: 8px;
+			transition: background-color 0.3s ease;
+		}
+		.btn-discord:hover {
+			background-color: #677bc4;
 		}
 		.btn-remove {
 			background-color: #dc3545;
@@ -98,269 +115,223 @@
 			font-weight: 600;
 			cursor: pointer;
 			transition: background-color 0.3s ease;
-			margin-top: 10px;
 		}
 		.btn-remove:hover {
-			background-color: #bb2d3b;
+			background-color: #c82333;
 		}
-        .payment-methods {
-            margin-top: 20px;
-            color: black;
-        }
-        .payment-methods h4 {
-            color: black;
-        }
-        .payment-methods .form-check-label {
-            color: black;
-        }
-        .btn-back-yellow {
-            position: fixed;
-            top: 20px;
-            left: 20px;
-            background-color: #ffc107;
-            color: #2c2f33;
-            font-weight: 700;
-            border: none;
-            padding: 10px 16px;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            z-index: 1050;
-            text-decoration: none;
-            transition: background-color 0.3s ease;
-        }
-        .btn-back-yellow:hover {
-            background-color: #e0a800;
-            color: #1c1e21;
-            text-decoration: none;
-        }
-        .btn-back-yellow svg {
-            width: 20px;
-            height: 20px;
-            fill: currentColor;
-        }
+		.empty-state {
+			text-align: center;
+			padding: 60px 20px;
+		}
+		.empty-state h2 {
+			color: #ccc;
+			margin-bottom: 20px;
+		}
+		.empty-state p {
+			color: #999;
+			margin-bottom: 30px;
+		}
+		.empty-state a {
+			background-color: #ffc107;
+			color: #2c2f33;
+			padding: 10px 30px;
+			border-radius: 8px;
+			text-decoration: none;
+			font-weight: 700;
+			display: inline-block;
+		}
 	</style>
 </head>
 <body>
+	<!-- Include header component -->
+	<?php include '../../components/header.php'; ?>
+	
+	<div class="container">
+		<div class="shopping-cart">
+			<div class="row">
+				<div class="col-md-8">
+					<div class="block-heading">
+						<h2>Shopping Cart</h2>
+					</div>
+					<div id="itemsContainer"></div>
+				</div>
+				<div class="col-md-4">
+					<div class="summary">
+						<h3>Order Summary</h3>
+						<div class="summary-item">
+							<span class="text">Subtotal:</span>
+							<span class="price" id="summarySubtotal">R$ 0.00</span>
+						</div>
+						<div class="summary-item">
+							<span class="text">Discount:</span>
+							<span class="price" id="summaryDiscount">R$ 0.00</span>
+						</div>
+						<div class="summary-item">
+							<span class="text">Shipping:</span>
+							<span class="price" id="summaryShipping">R$ 0.00</span>
+						</div>
+						<div class="summary-item">
+							<span class="text"><strong>Total:</strong></span>
+							<span class="price" id="summaryTotal"><strong>R$ 0.00</strong></span>
+						</div>
+						<hr>
+						<form id="checkoutForm" method="POST" action="../../MetodoPagamento/index.php">
+							<input type="hidden" id="cart_total" name="cart_total" value="0">
+							<button type="button" class="btn btn-checkout" id="checkoutBtn">Proceed to Checkout</button>
+						</form>
+						<button type="button" class="btn btn-discord" id="discordBtn">Join Our Discord</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
 
+	<!-- Include footer component -->
+	<?php include '../../components/footer.php'; ?>
 
-    
-    <nav class="navbar navbar-expand-lg navbar-light bg-light">
-        <div class="container-fluid px-4 px-lg-5">
-<a class="navbar-brand d-flex align-items-center" href="Projeto-Integrador-2-entrega-main\Materiais\Shop Homepage\index.php">
-    <img src="../Shop Homepage/Logo-Site.png" alt="Logo" style="height:48px; margin-right: 16px;">
-    <span class="fw-bold">MMORPG Item Shop</span>
-</a>
-            <form class="d-flex mx-auto position-relative" style="max-width:400px; width:100%;">
-                <input class="form-control me-2" type="search" id="searchInput" placeholder="Buscar itens ou jogos..." autocomplete="off">
-                <ul class="list-group position-absolute w-100" id="autocompleteList" style="top:100%; z-index:10;"></ul>
-            </form>
-            <div id="navbar-buttons" class="d-flex">
-                <a href="#" class="btn btn-outline-warning me-2 d-none" id="cartBtn">Go to Cart</a>
-                <a href="../perfil/index.php" class="btn btn-outline-primary me-2 d-none" id="profileBtn">Profile</a>
-                <a href="../Login/Login.php" class="btn btn-signin me-2" id="signInBtn">Sign In</a>
-                <a href="../Login/SignUp.php" class="btn btn-signup" id="signUpBtn">Sign Up</a>
-            </div>
-        </div>
-    </nav>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+	<script src="../../assets/js/common.js"></script>
+	<script>
+		// Global variables
+		let cartItems = [];
+		const itemsContainer = document.getElementById('itemsContainer');
+		const summarySubtotal = document.getElementById('summarySubtotal');
+		const summaryTotal = document.getElementById('summaryTotal');
+		const summaryDiscount = document.getElementById('summaryDiscount');
+		const summaryShipping = document.getElementById('summaryShipping');
+		const checkoutBtn = document.getElementById('checkoutBtn');
+		const checkoutForm = document.getElementById('checkoutForm');
+		const cartTotalInput = document.getElementById('cart_total');
+		const discordBtn = document.getElementById('discordBtn');
 
-	<main class="page">
-	 	<section class="shopping-cart">
-	 		<div class="container main-section-theme">
+		// Function to open Discord
+		function abrirDiscord() {
+			const discordLink = 'https://discord.gg/6SGQ5yQ2MJ';
+			window.open(discordLink, '_blank');
+		}
 
-<a href="../../Shop Homepage/index.php" class="back-link" id="backToHomeBtn">
-    &larr; Voltar para a página inicial
-</a>
+		// Discord button event listener
+		if (discordBtn) {
+			discordBtn.addEventListener('click', abrirDiscord);
+		}
 
-                <div class="block-heading text-center mb-4">
-                  <h2>Carrinho</h2>
-                </div>
-                <div class="content">
-	 				<div class="row">
-	 					<div class="col-md-12 col-lg-8">
-	 						<div class="items">
-	 							<!-- Cart items will be dynamically inserted here -->
-	 						</div>
-			 			</div>
-			 			<div class="col-md-12 col-lg-4">
-			 				<div class="summary">
-			 					<h3>Summary</h3>
-			 					<div class="summary-item"><span class="text">Subtotal</span><span class="price" id="summary-subtotal">R$ 0.00</span></div>
-			 					<div class="summary-item"><span class="text">Discount</span><span class="price" id="summary-discount">R$ 0.00</span></div>
-			 					<div class="summary-item"><span class="text">Shipping</span><span class="price" id="summary-shipping">R$ 0.00</span></div>
-			 					<div class="summary-item"><span class="text">Total</span><span class="price" id="summary-total">R$ 0.00</span></div>
-			 					<button type="button" class="btn btn-checkout">Checkout</button>
-                                <div class="payment-methods mt-4">
-                                    <h4>Payment Methods</h4>
+		// Checkout handler
+		checkoutBtn.addEventListener('click', () => {
+			const totalText = summaryTotal.textContent.replace('R$ ', '').replace(',', '.');
+			const total = parseFloat(totalText);
+			
+			if (total <= 0) {
+				alert('Seu carrinho está vazio!');
+				return;
+			}
+			
+			cartTotalInput.value = total;
+			checkoutForm.submit();
+		});
 
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="paymentMethod" id="paypal" value="paypal">
-                                        <label class="form-check-label" for="paypal">
-                                            Paypal
+		// Update summary
+		function updateSummary() {
+			let subtotal = 0;
+			
+			cartItems.forEach(item => {
+				const itemTotal = parseFloat(item.price) * parseInt(item.quantity);
+				subtotal += itemTotal;
+			});
 
-                                    </div>
-                                </div>
-				 			</div>
-			 			</div>
-		 			</div> 
-		 		</div>
-	 		</div>
-		</section>
-	</main>
-	<footer class="py-5 bg-dark">
-        <div class="container text-white">
-            <div class="row">
-                <div class="col-md-8">
-                    <p class="m-0">Contato: GTC@gmail.com</p>
-                </div>
-                <div class="col-md-4 text-end">
-                    <button id="adminBtn" class="btn btn-warning d-none">Modo Admin</button>
-                    <button id="addNewItemBtn" class="btn btn-primary d-none">Adicionar Novo</button>
-                </div>
-            </div>
-            <p class="m-0 text-center">&copy; GTC 2025</p>
-        </div>
-    </footer>
-    <script>
-        // Add the search functionality
-        document.addEventListener('DOMContentLoaded', () => {
-            const games = [
-                { name: 'AlbionOnline', display: 'Albion Online' },
-                { name: 'FFXIV', display: 'Final Fantasy XIV' },
-                { name: 'RunescapeOS', display: 'Runescape OS' },
-                { name: 'WoW', display: 'World of Warcraft' },
-                { name: 'RavenQuest', display: 'Raven Quest' }
-            ];
+			const discount = 0;
+			const shipping = 0;
+			const total = subtotal - discount + shipping;
 
-            const searchInput = document.getElementById('searchInput');
-            const autocompleteList = document.getElementById('autocompleteList');
+			summarySubtotal.textContent = 'R$ ' + subtotal.toFixed(2);
+			summaryDiscount.textContent = 'R$ ' + discount.toFixed(2);
+			summaryShipping.textContent = 'R$ ' + shipping.toFixed(2);
+			summaryTotal.textContent = 'R$ ' + total.toFixed(2);
+		}
 
-            searchInput.addEventListener('input', () => {
-                const query = searchInput.value.toLowerCase();
-                autocompleteList.innerHTML = '';
-                if (!query) {
-                    return;
-                }
-                const filteredGames = games.filter(game => game.display.toLowerCase().includes(query));
-                filteredGames.forEach(game => {
-                    const li = document.createElement('li');
-                    li.classList.add('list-group-item', 'list-group-item-action');
-                    li.textContent = game.display;
-                    li.style.cursor = 'pointer';
-                    li.addEventListener('click', () => {
-                        searchInput.value = game.display;
-                        autocompleteList.innerHTML = '';
-                        window.location.href = `../../Shop Item/store.php?jogo=${encodeURIComponent(game.name)}`;
-                    });
-                    autocompleteList.appendChild(li);
-                });
-            });
+		// Render cart
+		function renderCart() {
+			try {
+				const storedCart = localStorage.getItem('cartItems');
+				cartItems = storedCart ? JSON.parse(storedCart) : [];
 
-            // Close autocomplete when clicking outside
-            document.addEventListener('click', (e) => {
-                if (e.target !== searchInput) {
-                    autocompleteList.innerHTML = '';
-                }
-            });
-            
+				if (cartItems.length === 0) {
+					itemsContainer.innerHTML = `
+						<div class="empty-state">
+							<h2>Your cart is empty</h2>
+							<p>Add some items to get started!</p>
+							<a href="../../Shop Homepage/index.php">Continue Shopping</a>
+						</div>
+					`;
+					summarySubtotal.textContent = 'R$ 0.00';
+					summaryDiscount.textContent = 'R$ 0.00';
+					summaryShipping.textContent = 'R$ 0.00';
+					summaryTotal.textContent = 'R$ 0.00';
+					return;
+				}
 
-            
-            // Cart functionality
-            let cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
-            const itemsContainer = document.querySelector('.items');
-            const summarySubtotal = document.getElementById('summary-subtotal');
-            const summaryDiscount = document.getElementById('summary-discount');
-            const summaryShipping = document.getElementById('summary-shipping');
-            const summaryTotal = document.getElementById('summary-total');
+				itemsContainer.innerHTML = '';
+				cartItems.forEach((cartItem, index) => {
+					const productDiv = document.createElement('div');
+					productDiv.className = 'product';
+					productDiv.innerHTML = `
+						<div class="row">
+							<div class="col-md-3">
+								<img class="img-fluid mx-auto d-block image" src="${cartItem.img.startsWith('data:') ? cartItem.img : '../../Shop Item/' + cartItem.img}" alt="${cartItem.item}">
+							</div>
+							<div class="col-md-8">
+								<div class="info">
+									<div class="row">
+										<div class="col-md-5 product-name">
+											<div class="product-name">
+												${cartItem.item}
+												<div class="product-info">
+													<div>Action: <span class="value">${cartItem.action === 'buy' ? 'Comprar' : 'Vender'}</span></div>
+												</div>
+											</div>
+										</div>
+										<div class="col-md-4 quantity">
+											<label for="quantity-${index}">Quantity:</label>
+											<input id="quantity-${index}" type="number" value="${cartItem.quantity}" class="form-control quantity-input" min="1">
+										</div>
+										<div class="col-md-3 price">
+											<span>R$ ${(parseFloat(cartItem.price) * parseInt(cartItem.quantity)).toFixed(2)}</span>
+										</div>
+									</div>
+									<button class="btn-remove" data-index="${index}">Remove</button>
+								</div>
+							</div>
+						</div>
+					`;
+					itemsContainer.appendChild(productDiv);
 
-            function updateSummary() {
-                let subtotal = 0;
-                let discount = 0; // Placeholder for discount logic if needed
-                let shipping = 0; // Placeholder for shipping logic if needed
-                cartItems.forEach(ci => {
-                    if (ci.action === 'buy') {
-                        subtotal += ci.price * ci.quantity;
-                    } else if (ci.action === 'sell') {
-                        subtotal -= ci.price * ci.quantity;
-                    }
-                });
-                summarySubtotal.textContent = `R$ ${subtotal.toFixed(2)}`;
-                summaryDiscount.textContent = `R$ ${discount.toFixed(2)}`;
-                summaryShipping.textContent = `R$ ${shipping.toFixed(2)}`;
-                const total = subtotal - discount + shipping;
-                summaryTotal.textContent = `R$ ${total.toFixed(2)}`;
-            }
+					// Quantity change event
+					const quantityInput = productDiv.querySelector(`#quantity-${index}`);
+					quantityInput.addEventListener('input', () => {
+						const qty = parseInt(quantityInput.value) || 1;
+						cartItems[index].quantity = qty;
+						localStorage.setItem('cartItems', JSON.stringify(cartItems));
+						renderCart();
+					});
 
-            function renderCart() {
-                if (cartItems.length === 0) {
-                    itemsContainer.innerHTML = '<p>No items in the cart.</p>';
-                    summarySubtotal.textContent = 'R$ 0.00';
-                    summaryDiscount.textContent = 'R$ 0.00';
-                    summaryShipping.textContent = 'R$ 0.00';
-                    summaryTotal.textContent = 'R$ 0.00';
-                    return;
-                }
+					// Remove button event
+					const removeButton = productDiv.querySelector('.btn-remove');
+					removeButton.addEventListener('click', () => {
+						cartItems.splice(index, 1);
+						localStorage.setItem('cartItems', JSON.stringify(cartItems));
+						renderCart();
+					});
+				});
 
-                itemsContainer.innerHTML = '';
-                cartItems.forEach((cartItem, index) => {
-                    const productDiv = document.createElement('div');
-                    productDiv.className = 'product';
-                    productDiv.innerHTML = `
-                        <div class="row">
-                    <div class="col-md-3">
-<img class="img-fluid mx-auto d-block image" src="${cartItem.img.startsWith('data:') ? cartItem.img : '../../Shop Item/' + cartItem.img}" alt="${cartItem.item}">
-                            </div>
-                            <div class="col-md-8">
-                                <div class="info">
-                                    <div class="row">
-                                        <div class="col-md-5 product-name">
-<div class="product-name">
-    ${cartItem.item}
-    <div class="product-info">
-        <div>Action: <span class="value">${cartItem.action === 'buy' ? 'Comprar' : 'Vender'}</span></div>
-    </div>
-</div>
-                                        </div>
-                                        <div class="col-md-4 quantity">
-                                            <label for="quantity-${index}">Quantity:</label>
-                                            <input id="quantity-${index}" type="number" value="${cartItem.quantity}" class="form-control quantity-input" min="1">
-                                        </div>
-                                        <div class="col-md-3 price">
-                                            <span>R$ ${(cartItem.price * cartItem.quantity).toFixed(2)}</span>
-                                        </div>
-                                    </div>
-                                    <button class="btn-remove" data-index="${index}">Remove</button>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                    itemsContainer.appendChild(productDiv);
+				updateSummary();
+			} catch (error) {
+				console.error('Erro ao renderizar carrinho:', error);
+			}
+		}
 
-                    // Quantity change event
-                    const quantityInput = productDiv.querySelector(`#quantity-${index}`);
-                    quantityInput.addEventListener('input', () => {
-                        const qty = parseInt(quantityInput.value) || 1;
-                        cartItems[index].quantity = qty;
-                        localStorage.setItem('cartItems', JSON.stringify(cartItems));
-                        renderCart();
-                    });
-
-                    // Remove button event
-                    const removeButton = productDiv.querySelector('.btn-remove');
-                    removeButton.addEventListener('click', () => {
-                        cartItems.splice(index, 1);
-                        localStorage.setItem('cartItems', JSON.stringify(cartItems));
-                        renderCart();
-                    });
-                });
-
-                updateSummary();
-            }
-
-            renderCart();
-        });
-    </script>
+		// Load cart on page load
+		document.addEventListener('DOMContentLoaded', () => {
+			renderCart();
+		});
+	</script>
 </body>
 </html>

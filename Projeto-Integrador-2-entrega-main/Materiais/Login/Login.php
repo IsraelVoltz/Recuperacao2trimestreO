@@ -95,32 +95,29 @@
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
 
-            // Check for admin login
-            if (email === 'admin@gmail.com' && password === 'admin') {
-                const adminUser = { email: 'admin@gmail.com', password: 'admin', role: 'admin' };
-                localStorage.setItem('loggedInUser', JSON.stringify(adminUser));
-                alert('Admin login successful!');
-                window.location.href = '../Shop Homepage/index.php';
-                return;
-            }
-
-            if (email === 'usuario@gmail.com' && password === 'usuario') {
-                const adminUser = { email: 'usuario@gmail.com', password: 'usuario', role: 'users' };
-                localStorage.setItem('loggedInUser', JSON.stringify(adminUser));
-                alert('Login successful!');
-                window.location.href = '../Shop Homepage/index.php';
-                return;
-            }
-
-            const users = JSON.parse(localStorage.getItem('users')) || [];
-            const user = users.find(u => u.email === email && u.password === password);
-            if (user) {
-                localStorage.setItem('loggedInUser', JSON.stringify(user));
-                alert('Login successful!');
-                window.location.href = '../Shop Homepage/index.php';
-            } else {
-                alert('Invalid email or password.');
-            }
+            // Fazer login via servidor com banco de dados
+            fetch('auth_login.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Store user in localStorage for frontend checks (e.g., admin buttons)
+                    const userData = data.user;
+                    userData.password = password; // Store original password for admin checks
+                    localStorage.setItem('loggedInUser', JSON.stringify(userData));
+                    alert('Login successful!');
+                    window.location.href = '../Shop Homepage/index.php';
+                } else {
+                    alert(data.error || 'Invalid email or password.');
+                }
+            })
+            .catch(error => {
+                console.error('Erro:', error);
+                alert('Erro ao fazer login');
+            });
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>

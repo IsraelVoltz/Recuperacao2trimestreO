@@ -98,20 +98,34 @@
         }
     </style>
     <script>
-        document.getElementById('signUpForm').addEventListener('submit', function(e) {
+        document.getElementById('signUpForm').addEventListener('submit', async function(e) {
             e.preventDefault();
+            
             const nome = document.getElementById('nome').value;
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
-            let users = JSON.parse(localStorage.getItem('users')) || [];
-            if (users.find(u => u.email === email)) {
-                alert('Email already registered.');
-                return;
+            
+            try {
+                const response = await fetch('register.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `nome=${encodeURIComponent(nome)}&email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Cadastro realizado com sucesso!');
+                    window.location.href = 'Login.php';
+                } else {
+                    alert('Erro: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                alert('Erro ao cadastrar. Tente novamente.');
             }
-            users.push({ nome, email, password });
-            localStorage.setItem('users', JSON.stringify(users));
-            alert('Registration successful! You can now log in.');
-            window.location.href = 'Login.php';
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
